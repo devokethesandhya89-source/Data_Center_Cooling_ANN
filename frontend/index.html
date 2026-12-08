@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>COOLAI - Cooling Intelligence</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div>
+          <strong>COOLAI</strong>
+          <small>COOLING INTELLIGENCE</small>
+        </div>
+      </div>
+      <div class="nav-label">MONITORING</div>
+      <nav aria-label="Dashboard sections">
+        <a class="nav-link active" href="#overview"><span>01</span> Overview</a>
+        <a class="nav-link" href="#sensors"><span>02</span> Sensor Monitoring</a>
+        <a class="nav-link" href="#prediction"><span>03</span> ANN Prediction</a>
+        <a class="nav-link" href="#performance"><span>04</span> Model Performance</a>
+        <a class="nav-link" href="#history"><span>05</span> Prediction History</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span id="api-dot" class="status-dot disconnected"></span>
+        <div>
+          <strong>Local API</strong>
+          <small id="api-label">Checking…</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">DATA CENTER SENSOR NODE</p>
+          <h1>COOLAI Dashboard</h1>
+        </div>
+        <div class="topbar-meta">
+          <span id="last-updated">Loading latest observation…</span>
+        </div>
+      </header>
+
+      <div id="loading" class="notice loading">Loading local sensor data and model status…</div>
+      <div id="global-error" class="notice error hidden" role="alert"></div>
+
+      <section id="overview" class="section-block">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">OVERVIEW</p>
+            <h2>Cooling Sensor Status</h2>
+          </div>
+          <span id="source-label" class="source-tag">Local dataset</span>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card">
+            <span class="stat-title">LATEST INLET</span>
+            <div id="inlet-value" class="stat-value">—</div>
+            <div id="inlet-time" class="stat-foot">Waiting for sensor data</div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-title">LATEST OUTLET</span>
+            <div id="outlet-value" class="stat-value">—</div>
+            <div class="stat-foot">Recorded Celsius</div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-title">POWER CONSUMPTION</span>
+            <div id="power-value" class="stat-value compact">—</div>
+            <div class="stat-foot">Dataset power unit</div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-title">ANN MODEL</span>
+            <div id="model-state" class="stat-value compact">Checking</div>
+            <div id="model-detail" class="stat-foot">Loading artifact status</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="sensors" class="section-block">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SENSOR MONITORING</p>
+            <h2>Historical Readings</h2>
+          </div>
+        </div>
+        <div class="chart-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Inlet &amp; Outlet Temperature</h3>
+                <p>Last 24 hours · 5-minute samples</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="temperature-chart"></canvas>
+              <div id="temperature-empty" class="chart-empty hidden">No temperature history is available.</div>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Power Consumption</h3>
+                <p>Selected sensor node</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="power-chart"></canvas>
+              <div id="power-empty" class="chart-empty hidden">No power history is available.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="prediction" class="section-block">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ANN PREDICTION</p>
+            <h2>Future Inlet Temperature</h2>
+          </div>
+        </div>
+        <div class="prediction-panel panel">
+          <div class="prediction-copy">
+            <div class="prediction-icon">~</div>
+            <div>
+              <h3>30-Minute Forecast</h3>
+              <p id="prediction-message">Checking model readiness.</p>
+            </div>
+          </div>
+          <div class="prediction-result">
+            <span id="prediction-value">—</span>
+            <small id="prediction-time">No prediction generated</small>
+          </div>
+          <button id="predict-button" class="primary-button" type="button" disabled>Generate prediction</button>
+        </div>
+      </section>
+
+      <section id="performance" class="section-block">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MODEL PERFORMANCE</p>
+            <h2>Test-Set Evaluation</h2>
+          </div>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>MEAN ABSOLUTE ERROR</span>
+            <strong id="mae-value">—</strong>
+            <small>°C</small>
+          </article>
+          <article class="metric-card">
+            <span>ROOT MEAN SQUARE ERROR</span>
+            <strong id="rmse-value">—</strong>
+            <small>°C</small>
+          </article>
+          <article class="metric-card">
+            <span>R-SQUARED</span>
+            <strong id="r2-value">—</strong>
+            <small>Variance explained by the model</small>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Actual vs Predicted Temperature</h3>
+              <p id="metric-note">Waiting for verified evaluation data</p>
+            </div>
+          </div>
+          <div class="comparison-wrap chart-wrap">
+            <canvas id="comparison-chart"></canvas>
+            <div id="comparison-empty" class="chart-empty">No test prediction comparison is available.</div>
+          </div>
+        </article>
+      </section>
+
+      <section id="history" class="section-block">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PREDICTION HISTORY</p>
+            <h2>Generated Forecast Records</h2>
+          </div>
+        </div>
+        <article class="panel table-panel">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Requested through</th>
+                  <th>Sensor ID</th>
+                  <th>Forecast timestamp</th>
+                  <th>Predicted temperature</th>
+                  <th>Actual temperature</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr><td colspan="5" class="table-empty">Loading prediction history…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <footer>COOLAI · Historical local sensor data · Trained ANN forecast</footer>
+    </main>
+  </div>
+</body>
+</html>

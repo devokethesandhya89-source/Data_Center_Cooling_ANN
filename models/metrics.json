@@ -1,0 +1,10 @@
+{
+  "mae": 1.042746663093567,
+  "rmse": 1.2678261912384463,
+  "r2": 0.653465986251831,
+  "unit": "\u00b0C",
+  "target": "future inlet air temperature",
+  "forecast_horizon_minutes": 30,
+  "lookback_minutes": 60,
+  "test_samples": 15172
+}
